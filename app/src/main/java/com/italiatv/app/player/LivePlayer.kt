@@ -11,6 +11,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.italiatv.app.database.StreamEntity
@@ -19,6 +20,10 @@ enum class PlayerState { LOADING, PLAYING, PAUSED, UNAVAILABLE }
 
 /** Riproduce un solo canale alla volta, con riconnessione automatica e flussi di riserva. */
 class LivePlayer(private val context: Context, private val onState: (PlayerState) -> Unit) : Player.Listener {
+    /** Motivo dell'ultimo errore, da mostrare quando il canale non parte. */
+    var lastError: String? = null
+        private set
+
     val exo: ExoPlayer = ExoPlayer.Builder(context).build().apply {
         setAudioAttributes(
             AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),
@@ -32,7 +37,7 @@ class LivePlayer(private val context: Context, private val onState: (PlayerState
     private var streams = emptyList<StreamEntity>()
     private var policy = RetryPolicy(0)
     private val restart = Runnable { start() }
-    private val stalled = Runnable { fail() }
+    private val stalled = Runnable { lastError = "tempo di attesa scaduto"; fail() }
 
     fun play(newStreams: List<StreamEntity>) {
         streams = newStreams
@@ -44,6 +49,7 @@ class LivePlayer(private val context: Context, private val onState: (PlayerState
     fun retry() {
         handler.removeCallbacksAndMessages(null)
         policy.reset()
+        lastError = null
         start()
     }
 
@@ -72,7 +78,10 @@ class LivePlayer(private val context: Context, private val onState: (PlayerState
         handler.removeCallbacks(stalled)
         exo.stop()
         exo.clearMediaItems()
-        val stream = streams.getOrNull(policy.stream) ?: return onState(PlayerState.UNAVAILABLE)
+        val stream = streams.getOrNull(policy.stream) ?: run {
+            lastError = "nessun flusso nella playlist"
+            return onState(PlayerState.UNAVAILABLE)
+        }
         onState(PlayerState.LOADING)
 
         val http = DefaultHttpDataSource.Factory()
@@ -106,6 +115,8 @@ class LivePlayer(private val context: Context, private val onState: (PlayerState
             exo.seekToDefaultPosition()
             exo.prepare()
         } else {
+            val http = error.cause as? HttpDataSource.InvalidResponseCodeException
+            lastError = http?.let { "errore del server HTTP ${it.responseCode}" } ?: error.errorCodeName
             fail()
         }
     }
