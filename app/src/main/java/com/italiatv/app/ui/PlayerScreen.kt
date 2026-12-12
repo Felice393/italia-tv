@@ -71,9 +71,10 @@ fun PlayerScreen(
     LaunchedEffect(channel.id) { player.play(repository.streams(channel.id)) }
 
     DisposableEffect(Unit) {
+        var stopped = false
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) player.stop()
-            if (event == Lifecycle.Event.ON_RESTART) player.retry()
+            if (event == Lifecycle.Event.ON_STOP) { stopped = true; player.stop() }
+            if (event == Lifecycle.Event.ON_START && stopped) { stopped = false; player.retry() }
         }
         activity.lifecycle.addObserver(observer)
         activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
