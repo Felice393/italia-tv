@@ -119,7 +119,7 @@ fun MainScreen(repository: ChannelRepository) {
         if (age > 24 * 60 * 60 * 1000L || !repository.hasAllSources()) refresh()
     }
 
-    LaunchedEffect(playing) { playing?.let { player.play(repository.streams(it)) } }
+    LaunchedEffect(playing) { playing?.let { player.play(it, repository.streams(it)) } }
 
     DisposableEffect(Unit) {
         var stopped = false

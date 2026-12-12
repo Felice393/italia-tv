@@ -37,10 +37,21 @@ class LivePlayer(private val context: Context, private val onState: (PlayerState
     private var streams = emptyList<StreamEntity>()
     private var policy = RetryPolicy(0)
     private val restart = Runnable { start() }
+    private val working = context.getSharedPreferences("flussi", Context.MODE_PRIVATE)
+    private var channelId = ""
+    private var waiting = false
+    private val deadline = Runnable {
+        if (lastError == null) lastError = "tempo di attesa scaduto"
+        stop()
+        onState(PlayerState.UNAVAILABLE)
+    }
     private val stalled = Runnable { lastError = "tempo di attesa scaduto"; fail() }
 
-    fun play(newStreams: List<StreamEntity>) {
-        streams = newStreams
+    fun play(id: String, newStreams: List<StreamEntity>) {
+        channelId = id
+        // Il flusso che ha funzionato l'ultima volta si prova per primo.
+        val last = working.getString(id, null)
+        streams = newStreams.sortedBy { if (it.url == last) 0 else 1 }
         policy = RetryPolicy(streams.size)
         retry()
     }
@@ -48,8 +59,10 @@ class LivePlayer(private val context: Context, private val onState: (PlayerState
     /** Ricomincia dal primo flusso (pulsante Riprova e ritorno nell'app). */
     fun retry() {
         handler.removeCallbacksAndMessages(null)
+        waiting = false
         policy.reset()
         lastError = null
+        arm()
         start()
     }
 
@@ -64,7 +77,21 @@ class LivePlayer(private val context: Context, private val onState: (PlayerState
         }
     }
 
+    /** Limite complessivo: dopo questo tempo senza video si smette di girare a vuoto. */
+    private fun arm() {
+        if (!waiting) {
+            waiting = true
+            handler.postDelayed(deadline, DEADLINE_MS)
+        }
+    }
+
+    private fun disarm() {
+        waiting = false
+        handler.removeCallbacks(deadline)
+    }
+
     fun stop() {
+        waiting = false
         handler.removeCallbacksAndMessages(null)
         exo.stop()
     }
@@ -80,9 +107,11 @@ class LivePlayer(private val context: Context, private val onState: (PlayerState
         exo.clearMediaItems()
         val stream = streams.getOrNull(policy.stream) ?: run {
             lastError = "nessun flusso nella playlist"
+            disarm()
             return onState(PlayerState.UNAVAILABLE)
         }
         onState(PlayerState.LOADING)
+        arm()
 
         val http = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
@@ -99,13 +128,16 @@ class LivePlayer(private val context: Context, private val onState: (PlayerState
         handler.postDelayed(stalled, STALL_MS)
     }
 
-    private fun fail() {
-        handler.removeCallbacksAndMessages(null)
+    private fun fail(hopeless: Boolean = false) {
+        handler.removeCallbacks(restart)
+        handler.removeCallbacks(stalled)
         exo.stop()
-        if (policy.next()) {
+        if (policy.next(hopeless)) {
+            arm()
             onState(PlayerState.LOADING)
-            handler.postDelayed(restart, 1_500)
+            handler.postDelayed(restart, 500)
         } else {
+            disarm()
             onState(PlayerState.UNAVAILABLE)
         }
     }
@@ -117,7 +149,8 @@ class LivePlayer(private val context: Context, private val onState: (PlayerState
         } else {
             val http = error.cause as? HttpDataSource.InvalidResponseCodeException
             lastError = http?.let { "errore del server HTTP ${it.responseCode}" } ?: error.errorCodeName
-            fail()
+            // Con un rifiuto del server (4xx) si passa subito al flusso successivo.
+            fail(hopeless = http != null && http.responseCode in 400..499)
         }
     }
 
@@ -129,6 +162,8 @@ class LivePlayer(private val context: Context, private val onState: (PlayerState
                 handler.postDelayed(stalled, STALL_MS)
             }
             Player.STATE_READY -> {
+                disarm()
+                streams.getOrNull(policy.stream)?.let { working.edit().putString(channelId, it.url).apply() }
                 policy.succeeded()
                 onState(if (exo.playWhenReady) PlayerState.PLAYING else PlayerState.PAUSED)
             }
@@ -155,6 +190,7 @@ class LivePlayer(private val context: Context, private val onState: (PlayerState
     }
 
     private companion object {
-        const val STALL_MS = 20_000L
+        const val STALL_MS = 12_000L
+        const val DEADLINE_MS = 30_000L
     }
 }
