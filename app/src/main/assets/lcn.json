@@ -1,0 +1,716 @@
+{
+ "version": 1,
+ "updated": "2026-12-10",
+ "categories": [
+  {
+   "id": "rai",
+   "name": "Rai"
+  },
+  {
+   "id": "mediaset",
+   "name": "Mediaset"
+  },
+  {
+   "id": "nazionali",
+   "name": "LA7 e altri nazionali"
+  },
+  {
+   "id": "news",
+   "name": "News"
+  },
+  {
+   "id": "sport",
+   "name": "Sport"
+  },
+  {
+   "id": "locali",
+   "name": "Locali"
+  },
+  {
+   "id": "altri",
+   "name": "Altri canali"
+  }
+ ],
+ "localNames": [
+  "TV7 Benevento",
+  "TV Campane 1"
+ ],
+ "channels": [
+  {
+   "id": "rai1",
+   "number": 1,
+   "name": "Rai 1",
+   "categories": [
+    "rai"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "rai2",
+   "number": 2,
+   "name": "Rai 2",
+   "categories": [
+    "rai"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "rai3",
+   "number": 3,
+   "name": "Rai 3",
+   "categories": [
+    "rai"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "rete4",
+   "number": 4,
+   "name": "Rete 4",
+   "categories": [
+    "mediaset"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "canale5",
+   "number": 5,
+   "name": "Canale 5",
+   "categories": [
+    "mediaset"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "italia1",
+   "number": 6,
+   "name": "Italia 1",
+   "categories": [
+    "mediaset"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "la7",
+   "number": 7,
+   "name": "LA7",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "tv8",
+   "number": 8,
+   "name": "TV8",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "nove",
+   "number": 9,
+   "name": "NOVE",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "20mediaset",
+   "number": 20,
+   "name": "20 Mediaset",
+   "categories": [
+    "mediaset"
+   ],
+   "aliases": [
+    "20"
+   ]
+  },
+  {
+   "id": "rai4",
+   "number": 21,
+   "name": "Rai 4",
+   "categories": [
+    "rai"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "iris",
+   "number": 22,
+   "name": "Iris",
+   "categories": [
+    "mediaset"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "rai5",
+   "number": 23,
+   "name": "Rai 5",
+   "categories": [
+    "rai"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "raimovie",
+   "number": 24,
+   "name": "Rai Movie",
+   "categories": [
+    "rai"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "raipremium",
+   "number": 25,
+   "name": "Rai Premium",
+   "categories": [
+    "rai"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "cielo",
+   "number": 26,
+   "name": "Cielo",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "twentyseven",
+   "number": 27,
+   "name": "Twentyseven",
+   "categories": [
+    "mediaset"
+   ],
+   "aliases": [
+    "27 Twentyseven",
+    "27Twentyseven"
+   ]
+  },
+  {
+   "id": "tv2000",
+   "number": 28,
+   "name": "TV2000",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "la7cinema",
+   "number": 29,
+   "name": "LA7 Cinema",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": [
+    "LA7d"
+   ]
+  },
+  {
+   "id": "la5",
+   "number": 30,
+   "name": "La5",
+   "categories": [
+    "mediaset"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "realtime",
+   "number": 31,
+   "name": "Real Time",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "qvc",
+   "number": 32,
+   "name": "QVC",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "foodnetwork",
+   "number": 33,
+   "name": "Food Network",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "cine34",
+   "number": 34,
+   "name": "Cine34",
+   "categories": [
+    "mediaset"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "focus",
+   "number": 35,
+   "name": "Focus",
+   "categories": [
+    "mediaset"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "rtl1025",
+   "number": 36,
+   "name": "RTL 102.5",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "discovery",
+   "number": 37,
+   "name": "Discovery",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "giallo",
+   "number": 38,
+   "name": "Giallo",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "topcrime",
+   "number": 39,
+   "name": "TOPcrime",
+   "categories": [
+    "mediaset"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "boing",
+   "number": 40,
+   "name": "Boing",
+   "categories": [
+    "mediaset"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "k2",
+   "number": 41,
+   "name": "K2",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "raigulp",
+   "number": 42,
+   "name": "Rai Gulp",
+   "categories": [
+    "rai"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "raiyoyo",
+   "number": 43,
+   "name": "Rai Yoyo",
+   "categories": [
+    "rai"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "frisbee",
+   "number": 44,
+   "name": "Frisbee",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "boingplus",
+   "number": 45,
+   "name": "Boing Plus",
+   "categories": [
+    "mediaset"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "cartoonito",
+   "number": 46,
+   "name": "Cartoonito",
+   "categories": [
+    "mediaset"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "super",
+   "number": 47,
+   "name": "Super!",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "rainews24",
+   "number": 48,
+   "name": "Rai News 24",
+   "categories": [
+    "rai",
+    "news"
+   ],
+   "aliases": [
+    "Rai News"
+   ]
+  },
+  {
+   "id": "italia2",
+   "number": 49,
+   "name": "Italia 2",
+   "categories": [
+    "mediaset"
+   ],
+   "aliases": [
+    "Mediaset Italia2",
+    "Mediaset Italia 2"
+   ]
+  },
+  {
+   "id": "skytg24",
+   "number": 50,
+   "name": "Sky TG24",
+   "categories": [
+    "nazionali",
+    "news"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "tgcom24",
+   "number": 51,
+   "name": "TGCOM24",
+   "categories": [
+    "mediaset",
+    "news"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "dmax",
+   "number": 52,
+   "name": "DMAX",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "raistoria",
+   "number": 54,
+   "name": "Rai Storia",
+   "categories": [
+    "rai"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "mediasetextra",
+   "number": 55,
+   "name": "Mediaset Extra",
+   "categories": [
+    "mediaset"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "hgtv",
+   "number": 56,
+   "name": "HGTV",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": [
+    "HGTV Home & Garden"
+   ]
+  },
+  {
+   "id": "italiana",
+   "number": 57,
+   "name": "Italiana",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "raisport",
+   "number": 58,
+   "name": "Rai Sport",
+   "categories": [
+    "rai",
+    "sport"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "discoveryturbo",
+   "number": 59,
+   "name": "Discovery Turbo",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "sportitalia",
+   "number": 60,
+   "name": "Sportitalia",
+   "categories": [
+    "nazionali",
+    "sport"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "ilsole24oretv",
+   "number": 63,
+   "name": "Il Sole 24 Ore TV",
+   "categories": [
+    "nazionali",
+    "news"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "supertennis",
+   "number": 64,
+   "name": "SuperTennis",
+   "categories": [
+    "nazionali",
+    "sport"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "radio105tv",
+   "number": 66,
+   "name": "Radio 105 TV",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": [
+    "Radio 105"
+   ]
+  },
+  {
+   "id": "r101tv",
+   "number": 67,
+   "name": "R101 TV",
+   "categories": [
+    "mediaset"
+   ],
+   "aliases": [
+    "R101"
+   ]
+  },
+  {
+   "id": "deejaytv",
+   "number": 69,
+   "name": "Deejay TV",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "radioitaliatv",
+   "number": 70,
+   "name": "Radio Italia TV",
+   "categories": [
+    "nazionali"
+   ],
+   "aliases": [
+    "RadioItaliaTV"
+   ]
+  },
+  {
+   "id": "canale21",
+   "number": 10,
+   "name": "Canale 21",
+   "categories": [
+    "locali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "televomero",
+   "number": 11,
+   "name": "Televomero",
+   "categories": [
+    "locali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "canale9",
+   "number": 12,
+   "name": "Canale 9",
+   "categories": [
+    "locali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "telea",
+   "number": 13,
+   "name": "Tele A",
+   "categories": [
+    "locali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "canale8",
+   "number": 14,
+   "name": "Canale 8",
+   "categories": [
+    "locali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "telecapri",
+   "number": 15,
+   "name": "Telecapri",
+   "categories": [
+    "locali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "ottochannel",
+   "number": 16,
+   "name": "Otto Channel",
+   "categories": [
+    "locali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "primativvù",
+   "number": 17,
+   "name": "Prima Tivvù",
+   "categories": [
+    "locali"
+   ],
+   "aliases": [
+    "Prima Tivvù 2"
+   ]
+  },
+  {
+   "id": "liratv",
+   "number": 18,
+   "name": "Lira TV",
+   "categories": [
+    "locali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "irpiniatv",
+   "number": 19,
+   "name": "Irpinia TV",
+   "categories": [
+    "locali"
+   ],
+   "aliases": []
+  },
+  {
+   "id": "kisskissnapolitv",
+   "number": 76,
+   "name": "Kiss Kiss Napoli TV",
+   "categories": [
+    "locali"
+   ],
+   "aliases": [
+    "Kiss Kiss Napoli"
+   ],
+   "onlyWithStream": true
+  },
+  {
+   "id": "teleclubitalia",
+   "number": 77,
+   "name": "TeleClubItalia",
+   "categories": [
+    "locali"
+   ],
+   "aliases": [],
+   "onlyWithStream": true
+  },
+  {
+   "id": "stiletv",
+   "number": 80,
+   "name": "StileTV",
+   "categories": [
+    "locali"
+   ],
+   "aliases": [],
+   "onlyWithStream": true
+  },
+  {
+   "id": "teleischia",
+   "number": 81,
+   "name": "TeleIschia",
+   "categories": [
+    "locali"
+   ],
+   "aliases": [],
+   "onlyWithStream": true
+  },
+  {
+   "id": "tvluna",
+   "number": 83,
+   "name": "TV Luna",
+   "categories": [
+    "locali"
+   ],
+   "aliases": [],
+   "onlyWithStream": true
+  },
+  {
+   "id": "telecaprisport",
+   "number": 93,
+   "name": "Telecapri Sport",
+   "categories": [
+    "locali"
+   ],
+   "aliases": [],
+   "onlyWithStream": true
+  }
+ ]
+}
