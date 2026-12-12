@@ -17,7 +17,10 @@ object ChannelBuilder {
     private val tags = Regex("""\([^)]*\)|\[[^\]]*]""")
     private val quality = Regex("""\s+(hd|fhd|sd)\s*$""", RegexOption.IGNORE_CASE)
     private val accents = Regex("\\p{M}")
-    private val official = listOf("rai.it", "mediaset.net", "mediaset-it.akamaized.net")
+    private val official = listOf(
+        "rai.it", "mediaset.net", "mediaset-it.akamaized.net",
+        "skycdn-it.akamaized.net", "amagi.tv",
+    )
 
     fun key(name: String): String {
         val clean = name.replace(tags, "").trim().replace(quality, "")

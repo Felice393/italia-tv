@@ -35,10 +35,13 @@ class ChannelRepository(context: Context) {
         )
     }
 
-    suspend fun refresh() {
+    fun hasAllSources() = playlist.isComplete()
+
+    suspend fun refresh(): List<String> {
         // Se la numerazione online non risponde si tiene quella che c'e' gia'.
         withContext(Dispatchers.IO) { try { lcn.update() } catch (_: IOException) { } }
-        playlist.refresh()
+        val failed = playlist.refresh()
         rebuild()
+        return failed
     }
 }

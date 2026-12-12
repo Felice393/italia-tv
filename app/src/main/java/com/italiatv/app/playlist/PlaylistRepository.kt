@@ -9,20 +9,43 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
+/** Una sorgente della playlist. L'ordine in [PlaylistRepository.SOURCES] e' l'ordine di preferenza. */
+data class PlaylistSource(val name: String, val fileName: String, val url: String)
+
 class PlaylistRepository(context: Context) {
-    private val store = PlaylistStore(context.filesDir)
+    private val stores = SOURCES.map { it to PlaylistStore(context.filesDir, fileName = it.fileName) }
 
-    suspend fun entries() = withContext(Dispatchers.IO) { store.entries() }
-
-    fun lastUpdated() = store.lastUpdated()
-
-    /** Scarica la playlist. In caso di errore lancia un'eccezione e non tocca la copia salvata. */
-    suspend fun refresh(): Int = lock.withLock {
-        withContext(Dispatchers.IO) { store.save(download()) }
+    suspend fun entries() = withContext(Dispatchers.IO) {
+        stores.flatMap { (_, store) -> store.entries() }.distinctBy { it.url }
     }
 
-    private fun download(): String {
-        val connection = URL(SOURCE).openConnection() as HttpURLConnection
+    fun lastUpdated() = stores.mapNotNull { (_, store) -> store.lastUpdated() }.maxOrNull()
+
+    fun isComplete() = stores.all { (_, store) -> store.lastUpdated() != null }
+
+    /**
+     * Scarica tutte le sorgenti; quelle che falliscono mantengono la copia salvata.
+     * Restituisce i nomi delle sorgenti fallite e lancia un'eccezione se falliscono tutte.
+     */
+    suspend fun refresh(): List<String> = lock.withLock {
+        withContext(Dispatchers.IO) {
+            var error: IOException? = null
+            val failed = stores.mapNotNull { (source, store) ->
+                try {
+                    store.save(download(source.url))
+                    null
+                } catch (e: IOException) {
+                    error = e
+                    source.name
+                }
+            }
+            if (failed.size == stores.size) throw error!!
+            failed
+        }
+    }
+
+    private fun download(url: String): String {
+        val connection = URL(url).openConnection() as HttpURLConnection
         connection.connectTimeout = 15_000
         connection.readTimeout = 30_000
         try {
@@ -34,7 +57,13 @@ class PlaylistRepository(context: Context) {
     }
 
     companion object {
-        const val SOURCE = "https://iptv-org.github.io/iptv/countries/it.m3u"
+        val SOURCES = listOf(
+            PlaylistSource(
+                "Tundrak", "tundrak.m3u",
+                "https://raw.githubusercontent.com/Tundrak/IPTV-Italia/main/iptvitaplus.m3u",
+            ),
+            PlaylistSource("iptv-org", "playlist.m3u", "https://iptv-org.github.io/iptv/countries/it.m3u"),
+        )
         private val lock = Mutex()
     }
 }

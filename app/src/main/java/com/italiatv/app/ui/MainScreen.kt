@@ -95,8 +95,8 @@ fun MainScreen(repository: ChannelRepository) {
         busy = true
         status = "Scaricamento..."
         status = try {
-            repository.refresh()
-            describe()
+            val failed = repository.refresh()
+            if (failed.isEmpty()) describe() else "${describe()} (non raggiunta: ${failed.joinToString()})"
         } catch (e: IOException) {
             "Aggiornamento non riuscito: ${e.message}. ${describe()}"
         }
@@ -116,7 +116,7 @@ fun MainScreen(repository: ChannelRepository) {
         repository.rebuild()
         status = describe()
         val age = System.currentTimeMillis() - (repository.lastUpdated() ?: 0L)
-        if (age > 24 * 60 * 60 * 1000L) refresh()
+        if (age > 24 * 60 * 60 * 1000L || !repository.hasAllSources()) refresh()
     }
 
     LaunchedEffect(playing) { playing?.let { player.play(repository.streams(it)) } }
