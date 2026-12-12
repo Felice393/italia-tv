@@ -1,6 +1,6 @@
 package com.italiatv.app.ui
 
-import androidx.compose.foundation.focusable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -35,7 +36,7 @@ import java.io.IOException
 import java.text.DateFormat
 import java.util.Date
 
-/** Schermata provvisoria della fase 3: canali numerati e categorie, ancora senza player. */
+/** Schermata provvisoria della fase 4: elenco canali; toccandone uno si apre il player. */
 @Composable
 fun ChannelScreen(repository: ChannelRepository) {
     val channels by repository.channels.collectAsState(initial = emptyList())
@@ -70,9 +71,21 @@ fun ChannelScreen(repository: ChannelRepository) {
 
     val visible = channels.filter { selected == null || "|$selected|" in it.categories }
 
+    var playing by rememberSaveable { mutableStateOf<String?>(null) }
+    val current = channels.firstOrNull { it.id == playing }
+    val list = rememberLazyListState()
+
+    fun zap(step: Int) {
+        val zapping = if (visible.any { it.id == playing }) visible else channels
+        val index = zapping.indexOfFirst { it.id == playing }
+        if (index >= 0) playing = zapping[(index + step).mod(zapping.size)].id
+    }
+
     MaterialTheme(colorScheme = darkColorScheme()) {
         Surface(Modifier.fillMaxSize()) {
-            Column(Modifier.safeDrawingPadding().padding(16.dp)) {
+            if (current != null) {
+                PlayerScreen(repository, current, { zap(-1) }, { zap(1) }, { playing = null })
+            } else Column(Modifier.safeDrawingPadding().padding(16.dp)) {
                 Text("ITALIA TV", style = MaterialTheme.typography.headlineMedium)
                 Text(status)
                 Button(onClick = { scope.launch { refresh() } }, enabled = !busy) { Text("Aggiorna") }
@@ -82,9 +95,9 @@ fun ChannelScreen(repository: ChannelRepository) {
                         FilterChip(selected == category.id, { selected = category.id }, { Text(category.name) })
                     }
                 }
-                LazyColumn {
+                LazyColumn(state = list) {
                     items(visible, key = { it.id }) { channel ->
-                        Row(Modifier.fillMaxWidth().focusable().padding(vertical = 10.dp)) {
+                        Row(Modifier.fillMaxWidth().clickable { playing = channel.id }.padding(vertical = 10.dp)) {
                             Text(channel.number?.toString() ?: "-", Modifier.width(48.dp),
                                 style = MaterialTheme.typography.titleLarge)
                             Column {

@@ -17,6 +17,8 @@ class ChannelRepository(context: Context) {
     val channels = dao.channels()
     val categories = dao.categories()
 
+    suspend fun streams(channelId: String) = dao.streams(channelId)
+
     fun lastUpdated() = playlist.lastUpdated()
 
     suspend fun rebuild() {
