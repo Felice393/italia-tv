@@ -12,4 +12,4 @@ App Android (smartphone, tablet, Fire TV con Fire OS) per la TV in diretta.
 - [ ] Fasi 6-9: database LCN, player, interfaccia, telecomando, preferiti ed EPG, aggiornamenti, release
 
 ## Scaricare l'APK
-Scheda **Actions** > ultima compilazione riuscita > **Artifacts** > `italia-tv-apk` (serve l'accesso a GitHub; il file è uno zip).
+Link diretto all'ultima versione: https://github.com/Felice393/italia-tv/releases/latest/download/italia-tv.apk
