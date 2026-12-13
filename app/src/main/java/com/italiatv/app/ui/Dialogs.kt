@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 fun MenuDialog(
     version: String,
     onNumber: () -> Unit,
+    onGuide: () -> Unit,
     onRefresh: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -36,7 +37,8 @@ fun MenuDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onNumber, Modifier.fillMaxWidth().focusRequester(focus)) { Text("Vai al numero") }
-                Button(onRefresh, Modifier.fillMaxWidth()) { Text("Aggiorna liste") }
+                Button(onGuide, Modifier.fillMaxWidth()) { Text("Guida TV") }
+                Button(onRefresh, Modifier.fillMaxWidth()) { Text("Aggiorna liste e guida") }
                 Text("ITALIA TV $version", style = MaterialTheme.typography.bodySmall)
             }
         },

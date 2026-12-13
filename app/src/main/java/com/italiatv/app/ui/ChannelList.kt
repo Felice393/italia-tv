@@ -43,6 +43,7 @@ fun ChannelList(
     modifier: Modifier = Modifier,
     focusId: String? = null,
     focusRequester: FocusRequester? = null,
+    onAir: Map<String, String> = emptyMap(),
 ) {
     LazyColumn(modifier, state = state, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         items(channels, key = { it.id }) { channel ->
@@ -72,6 +73,10 @@ fun ChannelList(
                 Column {
                     Text(channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.titleMedium)
+                    onAir[channel.id]?.let {
+                        Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodySmall, color = Color.LightGray)
+                    }
                     if (channel.streamCount == 0) {
                         Text("Segnale non disponibile", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
                     }

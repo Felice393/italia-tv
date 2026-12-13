@@ -36,6 +36,15 @@ data class StreamEntity(
 @Entity(tableName = "categories")
 data class CategoryEntity(@PrimaryKey val id: String, val position: Int, val name: String)
 
+@Entity(tableName = "programmes", primaryKeys = ["channelId", "start"])
+data class ProgrammeEntity(
+    val channelId: String,
+    val start: Long,
+    val stop: Long,
+    val title: String,
+    val description: String?,
+)
+
 @Dao
 abstract class ChannelDao {
     @Query("SELECT * FROM channels ORDER BY position")
@@ -46,6 +55,18 @@ abstract class ChannelDao {
 
     @Query("SELECT * FROM streams WHERE channelId = :channelId ORDER BY priority")
     abstract suspend fun streams(channelId: String): List<StreamEntity>
+
+    @Query("SELECT * FROM programmes WHERE stop > :time ORDER BY start")
+    abstract fun programmesFrom(time: Long): Flow<List<ProgrammeEntity>>
+
+    @Query("DELETE FROM programmes") protected abstract suspend fun clearProgrammes()
+    @Insert protected abstract suspend fun insertProgrammes(items: List<ProgrammeEntity>)
+
+    @Transaction
+    open suspend fun replaceProgrammes(items: List<ProgrammeEntity>) {
+        clearProgrammes()
+        insertProgrammes(items)
+    }
 
     @Query("DELETE FROM channels") protected abstract suspend fun clearChannels()
     @Query("DELETE FROM streams") protected abstract suspend fun clearStreams()
@@ -61,7 +82,7 @@ abstract class ChannelDao {
     }
 }
 
-@Database(entities = [ChannelEntity::class, StreamEntity::class, CategoryEntity::class], version = 1, exportSchema = false)
+@Database(entities = [ChannelEntity::class, StreamEntity::class, CategoryEntity::class, ProgrammeEntity::class], version = 2, exportSchema = false)
 abstract class ChannelDatabase : RoomDatabase() {
     abstract fun dao(): ChannelDao
 
@@ -70,7 +91,7 @@ abstract class ChannelDatabase : RoomDatabase() {
 
         fun get(context: Context) = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, ChannelDatabase::class.java, "channels.db")
-                .build().also { instance = it }
+                .fallbackToDestructiveMigration().build().also { instance = it }
         }
     }
 }

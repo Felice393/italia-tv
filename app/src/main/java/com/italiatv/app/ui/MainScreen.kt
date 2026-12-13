@@ -59,6 +59,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.italiatv.app.BuildConfig
 import com.italiatv.app.MainActivity
 import com.italiatv.app.database.ChannelRepository
+import com.italiatv.app.epg.EpgRepository
 import com.italiatv.app.player.LivePlayer
 import com.italiatv.app.player.PlayerState
 import com.italiatv.app.remote.RemoteAction
@@ -81,6 +82,13 @@ fun MainScreen(repository: ChannelRepository) {
     var typed by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf<String?>(null) }
     val rowFocus = remember { FocusRequester() }
+    var guide by remember { mutableStateOf(false) }
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    val epg = remember { EpgRepository(activity.applicationContext) }
+    val programmes by remember { epg.programmesFrom(System.currentTimeMillis()) }
+        .collectAsState(initial = emptyList())
+    val byChannel = remember(programmes) { programmes.groupBy { it.channelId } }
+    LaunchedEffect(Unit) { while (true) { delay(30_000); now = System.currentTimeMillis() } }
     val channels by repository.channels.collectAsState(initial = emptyList())
     val categories by repository.categories.collectAsState(initial = emptyList())
     var category by rememberSaveable { mutableStateOf<String?>(null) }
@@ -108,11 +116,20 @@ fun MainScreen(repository: ChannelRepository) {
         status = "Scaricamento..."
         status = try {
             val failed = repository.refresh()
+            refreshGuide()
             if (failed.isEmpty()) describe() else "${describe()} (non raggiunta: ${failed.joinToString()})"
         } catch (e: IOException) {
             "Aggiornamento non riuscito: ${e.message}. ${describe()}"
         }
         busy = false
+    }
+
+    suspend fun refreshGuide() {
+        try {
+            epg.refresh()
+        } catch (e: IOException) {
+            notice = "Guida TV non aggiornata: ${e.message}"
+        }
     }
 
     fun zap(step: Int) {
@@ -157,6 +174,7 @@ fun MainScreen(repository: ChannelRepository) {
             is RemoteAction.Digit -> { if (typed.length < 3) typed += action.value; true }
             RemoteAction.PlayPause -> { player.togglePause(); true }
             RemoteAction.Menu -> { menu = true; true }
+            RemoteAction.Guide -> { if (playing != null) guide = true; true }
             RemoteAction.ShowControls -> { controls = true; true }
             RemoteAction.ShowList -> { fullscreen = false; true }
         }
@@ -182,6 +200,7 @@ fun MainScreen(repository: ChannelRepository) {
         status = describe()
         val age = System.currentTimeMillis() - (repository.lastUpdated() ?: 0L)
         if (age > 24 * 60 * 60 * 1000L || !repository.hasAllSources()) refresh()
+        else if (epg.isStale()) refreshGuide()
     }
 
     LaunchedEffect(playing) { playing?.let { player.play(it, repository.streams(it)) } }
@@ -263,6 +282,7 @@ fun MainScreen(repository: ChannelRepository) {
                 Button(onClick = { volume(AudioManager.ADJUST_RAISE) }) { Text("Vol +") }
             }
             Button(onClick = { keypad = true }) { Text("Numero") }
+            Button(onClick = { guide = true }) { Text("Guida") }
             Button(onClick = { fullscreen = !fullscreen; controls = true }) {
                 Text(if (fullscreen) "Elenco canali" else "Schermo intero")
             }
@@ -295,12 +315,16 @@ fun MainScreen(repository: ChannelRepository) {
     val channelList: @Composable (Modifier) -> Unit = { modifier ->
         ChannelList(visible, playing, list, {
             if (playing == it.id && state != PlayerState.UNAVAILABLE) fullscreen = true else playing = it.id
-        }, modifier, visible.firstOrNull { it.id == playing }?.id ?: visible.firstOrNull()?.id, rowFocus)
+        }, modifier, visible.firstOrNull { it.id == playing }?.id ?: visible.firstOrNull()?.id, rowFocus,
+            byChannel.mapNotNull { (id, list) ->
+                list.firstOrNull { now >= it.start && now < it.stop }?.let { id to it.title }
+            }.toMap())
     }
 
     val info: @Composable () -> Unit = {
         if (title != null) {
-            Text(title, Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.titleLarge)
+            Text(title, Modifier.padding(vertical = 4.dp), style = MaterialTheme.typography.titleLarge)
+            NowNext(byChannel[playing].orEmpty(), now)
             buttons()
         }
     }
@@ -310,10 +334,12 @@ fun MainScreen(repository: ChannelRepository) {
             MenuDialog(
                 version = BuildConfig.VERSION_NAME,
                 onNumber = { menu = false; keypad = true },
+                onGuide = { menu = false; if (playing != null) guide = true else notice = "Scegli prima un canale" },
                 onRefresh = { menu = false; if (!busy) scope.launch { refresh() } },
                 onDismiss = { menu = false },
             )
         }
+        if (guide) GuideDialog(title.orEmpty(), byChannel[playing].orEmpty().filter { it.stop > now }) { guide = false }
         if (keypad) NumberDialog(onConfirm = { keypad = false; tune(it) }, onDismiss = { keypad = false })
         Surface(Modifier.fillMaxSize(), color = Background) {
             if (fullscreen) {
@@ -325,6 +351,7 @@ fun MainScreen(repository: ChannelRepository) {
                                 .safeDrawingPadding().padding(12.dp),
                         ) {
                             Text(title.orEmpty(), color = Color.White, style = MaterialTheme.typography.headlineSmall)
+                            NowNext(byChannel[playing].orEmpty(), now)
                             buttons()
                         }
                     }
