@@ -289,7 +289,7 @@ fun MainScreen(repository: ChannelRepository) {
             VideoPanel(player, playerState, {
                 if (fullscreen) controls = !controls
                 else if (playing != null) { fullscreen = true; controls = true }
-            }, modifier)
+            }, if (fullscreen) modifier else modifier.focusHighlight())
         }
     }
 
