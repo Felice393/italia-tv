@@ -1,0 +1,4 @@
+# Liste IPTV di ITALIA TV: un indirizzo per riga, dalla preferita alla riserva.
+# Le righe che iniziano con # vengono ignorate. Servono link diretti a file .m3u.
+https://raw.githubusercontent.com/Tundrak/IPTV-Italia/main/iptvitaplus.m3u
+https://iptv-org.github.io/iptv/countries/it.m3u

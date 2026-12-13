@@ -9,34 +9,42 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** Una sorgente della playlist. L'ordine in [PlaylistRepository.SOURCES] e' l'ordine di preferenza. */
-data class PlaylistSource(val name: String, val fileName: String, val url: String)
+class PlaylistRepository(private val context: Context) {
+    private val sources = SourceList(context)
 
-class PlaylistRepository(context: Context) {
-    private val stores = SOURCES.map { it to PlaylistStore(context.filesDir, fileName = it.fileName) }
-
-    suspend fun entries() = withContext(Dispatchers.IO) {
-        stores.flatMap { (_, store) -> store.entries() }.distinctBy { it.url }
+    /** Una copia locale per ogni indirizzo, nell'ordine di preferenza. */
+    private fun stores() = sources.load().map { url ->
+        url to PlaylistStore(context.filesDir, minEntries = 1, fileName = "lista-${url.hashCode()}.m3u")
     }
 
-    fun lastUpdated() = stores.mapNotNull { (_, store) -> store.lastUpdated() }.maxOrNull()
+    suspend fun entries() = withContext(Dispatchers.IO) {
+        stores().flatMap { (_, store) -> store.entries() }.distinctBy { it.url }
+    }
 
-    fun isComplete() = stores.all { (_, store) -> store.lastUpdated() != null }
+    fun lastUpdated() = stores().mapNotNull { (_, store) -> store.lastUpdated() }.maxOrNull()
+
+    fun isComplete() = stores().all { (_, store) -> store.lastUpdated() != null }
 
     /**
-     * Scarica tutte le sorgenti; quelle che falliscono mantengono la copia salvata.
-     * Restituisce i nomi delle sorgenti fallite e lancia un'eccezione se falliscono tutte.
+     * Rilegge l'elenco delle liste e le scarica; quelle che falliscono mantengono la copia salvata.
+     * Restituisce quelle fallite e lancia un'eccezione se falliscono tutte.
      */
     suspend fun refresh(): List<String> = lock.withLock {
         withContext(Dispatchers.IO) {
+            try {
+                sources.save(download(SourceList.REMOTE))
+            } catch (_: IOException) {
+                // Senza l'elenco online si usa l'ultimo disponibile.
+            }
+            val stores = stores()
             var error: IOException? = null
-            val failed = stores.mapNotNull { (source, store) ->
+            val failed = stores.mapNotNull { (url, store) ->
                 try {
-                    store.save(download(source.url))
+                    store.save(download(url))
                     null
                 } catch (e: IOException) {
                     error = e
-                    source.name
+                    url.substringAfter("://").substringBefore('/') + "/.../" + url.substringAfterLast('/')
                 }
             }
             if (failed.size == stores.size) throw error!!
@@ -56,14 +64,7 @@ class PlaylistRepository(context: Context) {
         }
     }
 
-    companion object {
-        val SOURCES = listOf(
-            PlaylistSource(
-                "Tundrak", "tundrak.m3u",
-                "https://raw.githubusercontent.com/Tundrak/IPTV-Italia/main/iptvitaplus.m3u",
-            ),
-            PlaylistSource("iptv-org", "playlist.m3u", "https://iptv-org.github.io/iptv/countries/it.m3u"),
-        )
-        private val lock = Mutex()
+    private companion object {
+        val lock = Mutex()
     }
 }
