@@ -18,6 +18,16 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Prepara la chiave di firma
+        env:
+          FIRMA: ${{ secrets.FIRMA }}
+        run: |
+          if [ -n "$FIRMA" ]; then
+            echo "$FIRMA" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/firma.p12"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/firma.p12" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Secret FIRMA mancante: APK con firma temporanea"
+          fi
       - run: ./gradlew testDebugUnitTest assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:

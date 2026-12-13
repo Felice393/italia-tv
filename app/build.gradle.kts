@@ -16,6 +16,16 @@ android {
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 1
         versionName = "0.1.$versionCode"
     }
+    // La chiave di firma arriva dal secret FIRMA di GitHub: non va mai salvata nel repository.
+    val keystore = System.getenv("KEYSTORE_FILE")
+    if (keystore != null) {
+        signingConfigs.getByName("debug") {
+            storeFile = file(keystore)
+            storePassword = "italiatv"
+            keyAlias = "italiatv"
+            keyPassword = "italiatv"
+        }
+    }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

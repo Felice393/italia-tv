@@ -209,9 +209,8 @@ fun MainScreen(repository: ChannelRepository) {
     }
 
     LaunchedEffect(fullscreen) {
-        activity.requestedOrientation =
-            if (fullscreen) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        // Sempre in orizzontale: elenco a sinistra e anteprima a destra anche sul telefono.
+        activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
         bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if (fullscreen) bars.hide(WindowInsetsCompat.Type.systemBars())
@@ -270,16 +269,18 @@ fun MainScreen(repository: ChannelRepository) {
         }
     }
 
+    val short = LocalConfiguration.current.screenHeightDp < 480
+
     val header: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("ITALIA TV", style = MaterialTheme.typography.headlineSmall)
-                Row {
+                if (!short) Row {
                     listOf(Green, Color.White, Red).forEach {
                         Spacer(Modifier.size(width = 22.dp, height = 4.dp).background(it))
                     }
                 }
-                Text(status, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                if (!short || busy) Text(status, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
             }
             Button(onClick = { scope.launch { refresh() } }, enabled = !busy) { Text("Aggiorna") }
         }
