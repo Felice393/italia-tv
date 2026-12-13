@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -40,15 +38,15 @@ fun SettingsDialog(
         title = { Text("Impostazioni") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button({ onStartOnLast(!settings.startOnLast) }, Modifier.fillMaxWidth().focusRequester(focus)) {
+                TvButton({ onStartOnLast(!settings.startOnLast) }, Modifier.fillMaxWidth().focusRequester(focus)) {
                     Text("Avvio sull'ultimo canale: ${if (settings.startOnLast) "Sì" else "No"}")
                 }
-                Button({ onUpdateHours(UpdateFrequency.next(settings.updateHours)) }, Modifier.fillMaxWidth()) {
+                TvButton({ onUpdateHours(UpdateFrequency.next(settings.updateHours)) }, Modifier.fillMaxWidth()) {
                     Text("Aggiornamento automatico: ${UpdateFrequency.label(settings.updateHours)}")
                 }
-                Button(onUpdateChannels, Modifier.fillMaxWidth(), enabled = !busy) { Text("Aggiorna liste canali") }
+                TvButton(onUpdateChannels, Modifier.fillMaxWidth(), enabled = !busy) { Text("Aggiorna liste canali") }
                 Text(channelStatus, style = MaterialTheme.typography.bodySmall)
-                Button(onUpdateGuide, Modifier.fillMaxWidth(), enabled = !busy) { Text("Aggiorna guida TV") }
+                TvButton(onUpdateGuide, Modifier.fillMaxWidth(), enabled = !busy) { Text("Aggiorna guida TV") }
                 Text(guideStatus, style = MaterialTheme.typography.bodySmall)
                 Text(
                     "ITALIA TV $version\nPlayer per la TV in diretta. I canali arrivano da liste IPTV pubblicate " +
@@ -57,6 +55,6 @@ fun SettingsDialog(
                 )
             }
         },
-        confirmButton = { TextButton(onDismiss) { Text("Chiudi") } },
+        confirmButton = { TvTextButton(onDismiss) { Text("Chiudi") } },
     )
 }

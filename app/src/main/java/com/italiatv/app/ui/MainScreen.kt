@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -298,18 +297,18 @@ fun MainScreen(repository: ChannelRepository) {
 
     val buttons: @Composable () -> Unit = {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { zap(-1) }) { Text("CH -") }
-            Button(onClick = { player.togglePause() }, modifier = Modifier.focusRequester(focus)) {
+            TvButton(onClick = { zap(-1) }) { Text("CH -") }
+            TvButton(onClick = { player.togglePause() }, modifier = Modifier.focusRequester(focus)) {
                 Text(if (state == PlayerState.PAUSED) "Play" else "Pausa")
             }
-            Button(onClick = { zap(1) }) { Text("CH +") }
+            TvButton(onClick = { zap(1) }) { Text("CH +") }
             if (fullscreen) {
-                Button(onClick = { volume(AudioManager.ADJUST_LOWER) }) { Text("Vol -") }
-                Button(onClick = { volume(AudioManager.ADJUST_RAISE) }) { Text("Vol +") }
+                TvButton(onClick = { volume(AudioManager.ADJUST_LOWER) }) { Text("Vol -") }
+                TvButton(onClick = { volume(AudioManager.ADJUST_RAISE) }) { Text("Vol +") }
             }
-            Button(onClick = { keypad = true }) { Text("Numero") }
-            Button(onClick = { guide = true }) { Text("Guida") }
-            Button(onClick = { fullscreen = !fullscreen; controls = true }) {
+            TvButton(onClick = { keypad = true }) { Text("Numero") }
+            TvButton(onClick = { guide = true }) { Text("Guida") }
+            TvButton(onClick = { fullscreen = !fullscreen; controls = true }) {
                 Text(if (fullscreen) "Elenco canali" else "Schermo intero")
             }
         }
@@ -328,12 +327,12 @@ fun MainScreen(repository: ChannelRepository) {
                 }
                 if (!short || busy) Text(status, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
             }
-            Button(onClick = { settingsOpen = true }) { Text("Impostazioni") }
+            TvButton(onClick = { settingsOpen = true }) { Text("Impostazioni") }
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { FilterChip(category == null, { category = null }, { Text("Tutti i canali") }) }
+            item { FilterChip(category == null, { category = null }, { Text("Tutti i canali") }, Modifier.focusHighlight()) }
             items(categories, key = { it.id }) {
-                FilterChip(category == it.id, { category = it.id }, { Text(it.name) })
+                FilterChip(category == it.id, { category = it.id }, { Text(it.name) }, Modifier.focusHighlight())
             }
         }
     }

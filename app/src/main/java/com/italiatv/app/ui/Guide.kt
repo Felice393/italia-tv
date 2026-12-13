@@ -12,7 +12,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -56,7 +55,7 @@ fun GuideDialog(title: String, programmes: List<ProgrammeEntity>, onDismiss: () 
             if (programmes.isEmpty()) Text("Guida non disponibile per questo canale.")
             else LazyColumn {
                 items(programmes, key = { it.start }) {
-                    Column(Modifier.fillMaxWidth().focusable().padding(vertical = 6.dp)) {
+                    Column(Modifier.fillMaxWidth().focusHighlight().focusable().padding(vertical = 6.dp)) {
                         Text(day.format(Date(it.start)), style = MaterialTheme.typography.bodySmall)
                         Text(it.title, style = MaterialTheme.typography.titleSmall)
                         it.description?.let { text ->
@@ -68,6 +67,6 @@ fun GuideDialog(title: String, programmes: List<ProgrammeEntity>, onDismiss: () 
                 }
             }
         },
-        confirmButton = { TextButton(onDismiss) { Text("Chiudi") } },
+        confirmButton = { TvTextButton(onDismiss) { Text("Chiudi") } },
     )
 }

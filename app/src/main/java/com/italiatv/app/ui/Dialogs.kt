@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,13 +34,13 @@ fun MenuDialog(
         title = { Text("Menu") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onNumber, Modifier.fillMaxWidth().focusRequester(focus)) { Text("Vai al numero") }
-                Button(onGuide, Modifier.fillMaxWidth()) { Text("Guida TV") }
-                Button(onSettings, Modifier.fillMaxWidth()) { Text("Impostazioni") }
+                TvButton(onNumber, Modifier.fillMaxWidth().focusRequester(focus)) { Text("Vai al numero") }
+                TvButton(onGuide, Modifier.fillMaxWidth()) { Text("Guida TV") }
+                TvButton(onSettings, Modifier.fillMaxWidth()) { Text("Impostazioni") }
                 Text("ITALIA TV $version", style = MaterialTheme.typography.bodySmall)
             }
         },
-        confirmButton = { TextButton(onDismiss) { Text("Chiudi") } },
+        confirmButton = { TvTextButton(onDismiss) { Text("Chiudi") } },
     )
 }
 
@@ -61,7 +59,7 @@ fun NumberDialog(onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
                     .forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             row.forEach { key ->
-                                Button(
+                                TvButton(
                                     onClick = {
                                         when (key) {
                                             "Canc" -> digits = digits.dropLast(1)
@@ -77,6 +75,6 @@ fun NumberDialog(onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
                     }
             }
         },
-        confirmButton = { TextButton(onDismiss) { Text("Annulla") } },
+        confirmButton = { TvTextButton(onDismiss) { Text("Annulla") } },
     )
 }

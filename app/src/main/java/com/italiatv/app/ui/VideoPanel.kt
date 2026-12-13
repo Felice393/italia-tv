@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,7 +44,7 @@ fun VideoPanel(player: LivePlayer, state: PlayerState?, onTap: () -> Unit, modif
             ) {
                 Text("Segnale non disponibile", color = Color.White, style = MaterialTheme.typography.titleLarge)
                 Text("Motivo: ${player.lastError}", color = Color.LightGray, textAlign = TextAlign.Center)
-                Button(onClick = { player.retry() }) { Text("Riprova") }
+                TvButton(onClick = { player.retry() }) { Text("Riprova") }
             }
             else -> Unit
         }
