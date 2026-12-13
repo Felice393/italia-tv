@@ -26,7 +26,7 @@ fun MenuDialog(
     version: String,
     onNumber: () -> Unit,
     onGuide: () -> Unit,
-    onRefresh: () -> Unit,
+    onSettings: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val focus = remember { FocusRequester() }
@@ -38,7 +38,7 @@ fun MenuDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onNumber, Modifier.fillMaxWidth().focusRequester(focus)) { Text("Vai al numero") }
                 Button(onGuide, Modifier.fillMaxWidth()) { Text("Guida TV") }
-                Button(onRefresh, Modifier.fillMaxWidth()) { Text("Aggiorna liste e guida") }
+                Button(onSettings, Modifier.fillMaxWidth()) { Text("Impostazioni") }
                 Text("ITALIA TV $version", style = MaterialTheme.typography.bodySmall)
             }
         },

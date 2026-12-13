@@ -24,12 +24,17 @@ class PlaylistUpdateWorker(context: Context, params: WorkerParameters) : Corouti
     }
 
     companion object {
-        fun schedule(context: Context) {
-            val request = PeriodicWorkRequestBuilder<PlaylistUpdateWorker>(24, TimeUnit.HOURS)
+        /** Programma l'aggiornamento ogni [hours] ore; con 0 lo disattiva. */
+        fun schedule(context: Context, hours: Int) {
+            if (hours == 0) {
+                WorkManager.getInstance(context).cancelUniqueWork("playlist")
+                return
+            }
+            val request = PeriodicWorkRequestBuilder<PlaylistUpdateWorker>(hours.toLong(), TimeUnit.HOURS)
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .build()
             WorkManager.getInstance(context)
-                .enqueueUniquePeriodicWork("playlist", ExistingPeriodicWorkPolicy.KEEP, request)
+                .enqueueUniquePeriodicWork("playlist", ExistingPeriodicWorkPolicy.UPDATE, request)
         }
     }
 }

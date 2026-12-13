@@ -62,6 +62,9 @@ import com.italiatv.app.database.ChannelRepository
 import com.italiatv.app.epg.EpgRepository
 import com.italiatv.app.player.LivePlayer
 import com.italiatv.app.player.PlayerState
+import com.italiatv.app.playlist.PlaylistUpdateWorker
+import com.italiatv.app.settings.Settings
+import com.italiatv.app.settings.SettingsStore
 import com.italiatv.app.remote.RemoteAction
 import com.italiatv.app.remote.RemoteKeys
 import kotlinx.coroutines.delay
@@ -78,6 +81,9 @@ fun MainScreen(repository: ChannelRepository) {
     val isTv = LocalConfiguration.current.uiMode and Configuration.UI_MODE_TYPE_MASK ==
         Configuration.UI_MODE_TYPE_TELEVISION
     var menu by remember { mutableStateOf(false) }
+    var settingsOpen by remember { mutableStateOf(false) }
+    val store = remember { SettingsStore(activity.applicationContext) }
+    val settings by store.settings.collectAsState(initial = Settings())
     var keypad by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf<String?>(null) }
@@ -111,11 +117,19 @@ fun MainScreen(repository: ChannelRepository) {
         "Aggiornata: " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it))
     } ?: "Nessuna playlist salvata"
 
+    fun describeGuide() = epg.lastUpdated()?.let {
+        "Guida aggiornata: " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it))
+    } ?: "Guida non ancora scaricata"
+
+    var guideStatus by remember { mutableStateOf(describeGuide()) }
+
     suspend fun refreshGuide() {
         try {
             epg.refresh()
+            guideStatus = describeGuide()
         } catch (e: IOException) {
             notice = "Guida TV non aggiornata: ${e.message}"
+            guideStatus = "Guida non aggiornata: ${e.message}"
         }
     }
 
@@ -196,14 +210,26 @@ fun MainScreen(repository: ChannelRepository) {
     }
 
     LaunchedEffect(Unit) {
+        val saved = store.current()
+        PlaylistUpdateWorker.schedule(activity.applicationContext, saved.updateHours)
         repository.rebuild()
         status = describe()
+        if (saved.startOnLast && playing == null) playing = saved.lastChannel
         val age = System.currentTimeMillis() - (repository.lastUpdated() ?: 0L)
-        if (age > 24 * 60 * 60 * 1000L || !repository.hasAllSources()) refresh()
-        else if (epg.isStale()) refreshGuide()
+        val hours = saved.updateHours
+        // Al primo avvio o con una lista nuova si scarica sempre, anche in modalita' manuale.
+        if (!repository.hasAllSources() || repository.lastUpdated() == null ||
+            (hours > 0 && age > hours * 60 * 60 * 1000L)
+        ) refresh()
+        else if (hours > 0 && epg.isStale()) refreshGuide()
     }
 
-    LaunchedEffect(playing) { playing?.let { player.play(it, repository.streams(it)) } }
+    LaunchedEffect(playing) {
+        playing?.let {
+            player.play(it, repository.streams(it))
+            store.setLastChannel(it)
+        }
+    }
 
     DisposableEffect(Unit) {
         var stopped = false
@@ -302,7 +328,7 @@ fun MainScreen(repository: ChannelRepository) {
                 }
                 if (!short || busy) Text(status, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
             }
-            Button(onClick = { scope.launch { refresh() } }, enabled = !busy) { Text("Aggiorna") }
+            Button(onClick = { settingsOpen = true }) { Text("Impostazioni") }
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item { FilterChip(category == null, { category = null }, { Text("Tutti i canali") }) }
@@ -335,8 +361,34 @@ fun MainScreen(repository: ChannelRepository) {
                 version = BuildConfig.VERSION_NAME,
                 onNumber = { menu = false; keypad = true },
                 onGuide = { menu = false; if (playing != null) guide = true else notice = "Scegli prima un canale" },
-                onRefresh = { menu = false; if (!busy) scope.launch { refresh() } },
+                onSettings = { menu = false; settingsOpen = true },
                 onDismiss = { menu = false },
+            )
+        }
+        if (settingsOpen) {
+            SettingsDialog(
+                settings = settings,
+                version = BuildConfig.VERSION_NAME,
+                channelStatus = status,
+                guideStatus = guideStatus,
+                busy = busy,
+                onStartOnLast = { scope.launch { store.setStartOnLast(it) } },
+                onUpdateHours = {
+                    scope.launch {
+                        store.setUpdateHours(it)
+                        PlaylistUpdateWorker.schedule(activity.applicationContext, it)
+                    }
+                },
+                onUpdateChannels = { scope.launch { refresh() } },
+                onUpdateGuide = {
+                    scope.launch {
+                        busy = true
+                        guideStatus = "Scaricamento guida..."
+                        refreshGuide()
+                        busy = false
+                    }
+                },
+                onDismiss = { settingsOpen = false },
             )
         }
         if (guide) GuideDialog(title.orEmpty(), byChannel[playing].orEmpty().filter { it.stop > now }) { guide = false }

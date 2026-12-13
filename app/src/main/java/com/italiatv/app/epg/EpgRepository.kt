@@ -23,6 +23,8 @@ class EpgRepository(private val context: Context) {
     /** La guida si riscarica se ha piu' di 12 ore. */
     fun isStale() = System.currentTimeMillis() - prefs.getLong("aggiornata", 0) > 12 * HOUR
 
+    fun lastUpdated(): Long? = prefs.getLong("aggiornata", 0).takeIf { it > 0 }
+
     /** Scarica la guida; in caso di errore lancia IOException e resta quella precedente. */
     suspend fun refresh() = lock.withLock {
         withContext(Dispatchers.IO) {
