@@ -111,6 +111,14 @@ fun MainScreen(repository: ChannelRepository) {
         "Aggiornata: " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it))
     } ?: "Nessuna playlist salvata"
 
+    suspend fun refreshGuide() {
+        try {
+            epg.refresh()
+        } catch (e: IOException) {
+            notice = "Guida TV non aggiornata: ${e.message}"
+        }
+    }
+
     suspend fun refresh() {
         busy = true
         status = "Scaricamento..."
@@ -122,14 +130,6 @@ fun MainScreen(repository: ChannelRepository) {
             "Aggiornamento non riuscito: ${e.message}. ${describe()}"
         }
         busy = false
-    }
-
-    suspend fun refreshGuide() {
-        try {
-            epg.refresh()
-        } catch (e: IOException) {
-            notice = "Guida TV non aggiornata: ${e.message}"
-        }
     }
 
     fun zap(step: Int) {
