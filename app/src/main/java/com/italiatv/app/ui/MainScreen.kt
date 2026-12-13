@@ -226,7 +226,19 @@ fun MainScreen(repository: ChannelRepository) {
         }
     }
 
-    BackHandler(fullscreen) { fullscreen = false }
+    // Indietro: dallo schermo intero torna all'elenco; dall'elenco esce solo premendo due volte.
+    var lastBack by remember { mutableStateOf(0L) }
+    BackHandler {
+        val now = System.currentTimeMillis()
+        when {
+            fullscreen -> fullscreen = false
+            now - lastBack < 3_000 -> activity.finish()
+            else -> {
+                lastBack = now
+                notice = "Premi di nuovo Indietro per uscire"
+            }
+        }
+    }
 
     val playerState by rememberUpdatedState(state)
     val video = remember {
