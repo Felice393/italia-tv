@@ -2,9 +2,9 @@ package com.italiatv.app.ui
 
 import android.content.Context
 import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.media.AudioManager
 import android.view.WindowManager
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -55,9 +56,13 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.italiatv.app.BuildConfig
+import com.italiatv.app.MainActivity
 import com.italiatv.app.database.ChannelRepository
 import com.italiatv.app.player.LivePlayer
 import com.italiatv.app.player.PlayerState
+import com.italiatv.app.remote.RemoteAction
+import com.italiatv.app.remote.RemoteKeys
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -68,7 +73,14 @@ import java.util.Date
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MainScreen(repository: ChannelRepository) {
-    val activity = LocalContext.current as ComponentActivity
+    val activity = LocalContext.current as MainActivity
+    val isTv = LocalConfiguration.current.uiMode and Configuration.UI_MODE_TYPE_MASK ==
+        Configuration.UI_MODE_TYPE_TELEVISION
+    var menu by remember { mutableStateOf(false) }
+    var keypad by remember { mutableStateOf(false) }
+    var typed by remember { mutableStateOf("") }
+    var notice by remember { mutableStateOf<String?>(null) }
+    val rowFocus = remember { FocusRequester() }
     val channels by repository.channels.collectAsState(initial = emptyList())
     val categories by repository.categories.collectAsState(initial = emptyList())
     var category by rememberSaveable { mutableStateOf<String?>(null) }
@@ -111,6 +123,59 @@ fun MainScreen(repository: ChannelRepository) {
 
     fun volume(direction: Int) =
         audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI)
+
+    fun tune(number: Int) {
+        val matches = channels.filter { it.number == number }
+        val target = matches.firstOrNull { it.streamCount > 0 } ?: matches.firstOrNull()
+        if (target == null) notice = "Canale $number non presente"
+        else {
+            category = null
+            playing = target.id
+            controls = true
+        }
+    }
+
+    // Numeri digitati da telecomandi o tastiere che li hanno: si cambia dopo una breve pausa.
+    LaunchedEffect(typed) {
+        if (typed.isNotEmpty()) {
+            delay(1_800)
+            typed.toIntOrNull()?.let(::tune)
+            typed = ""
+        }
+    }
+
+    LaunchedEffect(notice) { if (notice != null) { delay(3_000); notice = null } }
+
+    val onKey by rememberUpdatedState { key: Int ->
+        when (val action = RemoteKeys.action(key, fullscreen, controls)) {
+            null -> false
+            is RemoteAction.Zap -> {
+                if (playing == null) playing = visible.firstOrNull()?.id else zap(action.step)
+                controls = true
+                true
+            }
+            is RemoteAction.Digit -> { if (typed.length < 3) typed += action.value; true }
+            RemoteAction.PlayPause -> { player.togglePause(); true }
+            RemoteAction.Menu -> { menu = true; true }
+            RemoteAction.ShowControls -> { controls = true; true }
+            RemoteAction.ShowList -> { fullscreen = false; true }
+        }
+    }
+
+    DisposableEffect(Unit) {
+        activity.onRemoteKey = { onKey(it) }
+        onDispose { activity.onRemoteKey = null }
+    }
+
+    // Sulla TV la selezione torna sempre sul canale in onda.
+    LaunchedEffect(fullscreen, playing, channels.isNotEmpty()) {
+        if (isTv && !fullscreen && channels.isNotEmpty()) {
+            val index = visible.indexOfFirst { it.id == playing }.coerceAtLeast(0)
+            list.scrollToItem(index)
+            delay(100)
+            runCatching { rowFocus.requestFocus() }
+        }
+    }
 
     LaunchedEffect(Unit) {
         repository.rebuild()
@@ -186,6 +251,7 @@ fun MainScreen(repository: ChannelRepository) {
                 Button(onClick = { volume(AudioManager.ADJUST_LOWER) }) { Text("Vol -") }
                 Button(onClick = { volume(AudioManager.ADJUST_RAISE) }) { Text("Vol +") }
             }
+            Button(onClick = { keypad = true }) { Text("Numero") }
             Button(onClick = { fullscreen = !fullscreen; controls = true }) {
                 Text(if (fullscreen) "Elenco canali" else "Schermo intero")
             }
@@ -216,7 +282,7 @@ fun MainScreen(repository: ChannelRepository) {
     val channelList: @Composable (Modifier) -> Unit = { modifier ->
         ChannelList(visible, playing, list, {
             if (playing == it.id && state != PlayerState.UNAVAILABLE) fullscreen = true else playing = it.id
-        }, modifier)
+        }, modifier, visible.firstOrNull { it.id == playing }?.id ?: visible.firstOrNull()?.id, rowFocus)
     }
 
     val info: @Composable () -> Unit = {
@@ -227,6 +293,15 @@ fun MainScreen(repository: ChannelRepository) {
     }
 
     ItaliaTheme {
+        if (menu) {
+            MenuDialog(
+                version = BuildConfig.VERSION_NAME,
+                onNumber = { menu = false; keypad = true },
+                onRefresh = { menu = false; if (!busy) scope.launch { refresh() } },
+                onDismiss = { menu = false },
+            )
+        }
+        if (keypad) NumberDialog(onConfirm = { keypad = false; tune(it) }, onDismiss = { keypad = false })
         Surface(Modifier.fillMaxSize(), color = Background) {
             if (fullscreen) {
                 Box(Modifier.fillMaxSize()) {
@@ -267,6 +342,15 @@ fun MainScreen(repository: ChannelRepository) {
                         }
                     }
                 }
+            }
+        }
+        val message = typed.ifEmpty { notice }
+        if (message != null) {
+            Box(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), contentAlignment = Alignment.TopEnd) {
+                Text(
+                    message, Modifier.background(Color(0xDD000000)).padding(16.dp),
+                    color = Color.White, style = MaterialTheme.typography.headlineMedium,
+                )
             }
         }
     }

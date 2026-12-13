@@ -25,6 +25,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,6 +41,8 @@ fun ChannelList(
     state: LazyListState,
     onSelect: (ChannelEntity) -> Unit,
     modifier: Modifier = Modifier,
+    focusId: String? = null,
+    focusRequester: FocusRequester? = null,
 ) {
     LazyColumn(modifier, state = state, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         items(channels, key = { it.id }) { channel ->
@@ -46,6 +50,10 @@ fun ChannelList(
             val shape = RoundedCornerShape(10.dp)
             Row(
                 Modifier.fillMaxWidth()
+                    .then(
+                        if (channel.id == focusId && focusRequester != null) Modifier.focusRequester(focusRequester)
+                        else Modifier,
+                    )
                     .onFocusChanged { focused = it.isFocused }
                     .background(if (channel.id == playing) Accent.copy(alpha = 0.35f) else Panel, shape)
                     .border(2.dp, if (focused) Color.White else Color.Transparent, shape)
